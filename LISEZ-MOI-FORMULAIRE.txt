@@ -22,9 +22,11 @@ CORRECTION 22/11/2026 — redirection vers l'accueil de FormSubmit
 - Ne pas tester en ouvrant le fichier directement depuis l'ordinateur (file://) : FormSubmit demande un site réellement publié.
 - Après un test réussi, reformuler la petite note sous le bouton d'envoi pour les clients.
 
-AJOUT DU 23/11/2026 — FORMULAIRE DE CONTACT AUTOMATIQUE
-- La page contact.html comporte maintenant un formulaire qui transmet automatiquement les demandes à djedjekilan@gmail.com via FormSubmit et affiche une confirmation ou une erreur sans rediriger le visiteur.
-- L’envoi AJAX utilise https://formsubmit.co/ajax/djedjekilan@gmail.com.
+AJOUT DU 23/11/2026 — ENVOI NATIF FORMSUBMIT
+- Les formulaires Contact et Commander envoient les demandes par POST natif à FormSubmit.
+- L’adresse de réception a été activée dans FormSubmit.
+- Après envoi, le visiteur arrive sur merci.html.
+- Le parcours académique du formulaire ne dépend donc pas d’un appel AJAX qui peut rester bloqué dans le navigateur.
 - Le site doit être publié sur un serveur web : le formulaire ne fonctionne pas en ouvrant le fichier avec file://.
 - Au premier envoi réel, FormSubmit envoie un message de confirmation à la boîte de réception. Il faut cliquer sur le lien d’activation, puis refaire un essai pour vérifier la réception.
 - Aucun message réel n’a été envoyé pendant cette modification.
