@@ -1,0 +1,64 @@
+DJE GROUPE — SITE INTERNET
+
+Contenu
+- index.html : page d'accueil
+- services.html : description des prestations
+- realisations.html : portfolio avec cinq croquis et maquettes de démonstration fictifs
+- apropos.html : présentation, mission, vision et valeurs
+- contact.html : coordonnées et formulaire de contact
+- style.css : mise en page et identité visuelle
+- script.js : menu mobile, année automatique et préparation du courriel
+
+Identité
+Nom : DJE GROUPE
+Signature : SERVICES NUMÉRIQUES • VISION INTERNATIONALE
+Slogan : Une vision, mille ambitions.
+Couleurs : bleu marine #101B35, or #D4AF37, bleu pétrole #173B52, ardoise #263449 et bronze #B68B45. Les fonds principaux sont sombres ; les tons clairs sont réservés aux contrastes et aux maquettes de démonstration.
+Contact : djedjekilan@gmail.com
+Téléphone : 06 68 78 96 07 (lien cliquable sur la page Contact)
+
+Publication
+1. Décompressez le fichier ZIP sur votre ordinateur.
+2. Ouvrez le dossier et vérifiez que les fichiers HTML, CSS et JS sont présents.
+3. Déposez les fichiers dans le dépôt GitHub destiné au site (les fichiers doivent être à la racine du dépôt).
+4. Dans GitHub, ouvrez Settings > Pages.
+5. Choisissez le déploiement depuis une branche, puis sélectionnez la branche principale et le dossier / (root), puis enregistrez.
+6. Attendez la fin du déploiement et ouvrez l'adresse GitHub Pages indiquée par GitHub.
+
+À SAVOIR
+La page realisations.html présente cinq concepts fictifs (Atelier Café, Nova Studio, portfolio personnel, CV professionnel et présentation de projet). Ils sont explicitement signalés comme démonstrations fictives et ne doivent pas être présentés comme des commandes de clients réels.
+
+La page Contact propose un lien e-mail et un numéro de téléphone cliquable.
+Le formulaire de commande utilise le service externe FormSubmit (formsubmit.co). Lors de sa première utilisation, une validation de l’adresse de réception peut être demandée. Le fonctionnement réel doit être testé après cette validation ; ne pas annoncer l’envoi automatique comme opérationnel tant qu’un test complet n’a pas été effectué.
+
+Avant une publication commerciale, vérifiez les obligations applicables : identité et statut de l'éditeur, mentions légales, confidentialité et traitement des données, conditions de vente si des prestations sont commercialisées. Faites-vous accompagner par un adulte responsable et, si nécessaire, un professionnel compétent. Ce modèle ne constitue pas une validation juridique.
+
+
+ETAPE 4 — PARCOURS DE COMMANDE
+- La page commande.html permet au visiteur de transmettre une demande via FormSubmit (service externe).
+- La première utilisation peut nécessiter la validation de l’adresse de réception.
+- Le formulaire doit être testé après validation ; aucune réception automatique ne doit être promise avant ce test.
+- Le montant affiché est indicatif ; le prix final et le délai doivent être confirmés par écrit.
+- Aucun paiement n'est encaissé depuis le site. La configuration des moyens de paiement est en attente ; aucun bouton de paiement actif n’est présent.
+- Avant toute activité commerciale ou encaissement, vérifier le statut juridique, les obligations applicables et les conditions d'âge avec le représentant légal et les organismes compétents.
+
+
+MISE À JOUR DU PARCOURS DU SITE
+- Les appels à l’action des pages Accueil, Services et Tarifs dirigent désormais vers la rubrique Commander.
+- Les liens de chaque réalisation de démonstration dirigent vers commande.html.
+- La page Contact conserve son bouton d’accès à Commander.
+- La page À propos conserve son bouton Nous contacter et présente désormais les domaines d’intervention et les étapes de travail.
+- Le lien Contact est conservé dans la navigation de la page À propos. Les autres pages privilégient l’accès à Commander ; la page Contact reste accessible directement.
+
+MISE À JOUR — DESIGN ET CONTENUS
+- Identité visuelle bleu nuit et or conservée, avec contrastes renforcés et ajustements pour les petits écrans.
+- Textes des pages harmonisés et précisions ajoutées sur les prestations, les limites et les conditions.
+- Les cinq maquettes de démonstration mènent toutes à commande.html.
+- Le numéro 06 68 78 96 07 est intégré à la page Contact sous forme de lien téléphonique.
+
+CORRECTION DU FORMULAIRE — 22/11/2026
+- Les liens de la page Tarifs transmettent le nom du service dans l’URL et celui-ci est désormais présélectionné dans le formulaire Commander.
+- L’estimation indicative est calculée dès l’ouverture lorsque le service est présélectionné.
+- Le texte du formulaire précise que FormSubmit doit être validé et testé avant de garantir la réception des demandes.
+
+PORTFOLIO : cinq projets originaux conçus en interne sont accessibles depuis la rubrique Réalisations. Les concepts de marques et données de remplacement sont fictifs ; les créations présentées sont des réalisations de portfolio DJE, pas des commandes clients.

@@ -1,0 +1,30 @@
+FORMULAIRE DE COMMANDE — DJE GROUPE
+
+Configuration présente :
+- Envoi en arrière-plan (JavaScript) vers https://formsubmit.co/ajax/djedjekilan@gmail.com : le visiteur reste sur la page et voit un message de confirmation (ou d'erreur). L'action HTML classique vers formsubmit.co est conservée en secours.
+- Champ anti-spam invisible (_honey), captcha FormSubmit désactivé
+- Sujet de notification personnalisé
+- Modèle de message en tableau
+- Adresse du client utilisée comme Reply-To
+- Estimation indicative transmise dans l'e-mail
+- Aucune transaction ni aucun paiement déclenché par le formulaire
+
+IMPORTANT : le formulaire ne peut pas être déclaré opérationnel avant publication du site.
+Après mise en ligne, effectuer une première soumission réelle de test. FormSubmit doit alors envoyer un e-mail de confirmation à djedjekilan@gmail.com. Le titulaire de cette boîte doit ouvrir ce message et confirmer l'adresse. Ensuite, refaire un test et vérifier la réception de la demande.
+
+Ne pas utiliser de vraies données sensibles dans les commandes de test. Ne jamais demander au client ses coordonnées bancaires dans ce formulaire.
+
+
+CORRECTION 22/11/2026 — redirection vers l'accueil de FormSubmit
+- L'envoi ne passe plus par une redirection du navigateur : confirmation affichée directement sur commande.html.
+- Test réalisé uniquement en simulation (réponses FormSubmit simulées). AUCUN e-mail réel n'a encore été envoyé ni reçu.
+- À faire : publier le site (GitHub Pages), envoyer une commande de test, ouvrir l'e-mail d'activation reçu sur djedjekilan@gmail.com et cliquer sur le lien de confirmation, puis renvoyer une commande de test et vérifier la réception (penser aux courriers indésirables).
+- Ne pas tester en ouvrant le fichier directement depuis l'ordinateur (file://) : FormSubmit demande un site réellement publié.
+- Après un test réussi, reformuler la petite note sous le bouton d'envoi pour les clients.
+
+AJOUT DU 23/11/2026 — FORMULAIRE DE CONTACT AUTOMATIQUE
+- La page contact.html comporte maintenant un formulaire qui transmet automatiquement les demandes à djedjekilan@gmail.com via FormSubmit et affiche une confirmation ou une erreur sans rediriger le visiteur.
+- L’envoi AJAX utilise https://formsubmit.co/ajax/djedjekilan@gmail.com.
+- Le site doit être publié sur un serveur web : le formulaire ne fonctionne pas en ouvrant le fichier avec file://.
+- Au premier envoi réel, FormSubmit envoie un message de confirmation à la boîte de réception. Il faut cliquer sur le lien d’activation, puis refaire un essai pour vérifier la réception.
+- Aucun message réel n’a été envoyé pendant cette modification.
