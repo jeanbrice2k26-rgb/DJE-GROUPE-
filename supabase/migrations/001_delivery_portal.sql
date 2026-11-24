@@ -75,6 +75,22 @@ alter table public.download_events enable row level security;
 alter table public.feedback enable row level security;
 alter table public.order_requests enable row level security;
 
+-- Nettoyage préalable pour rendre les politiques réapplicables sans doublons.
+drop policy if exists "profile self or admin read" on public.profiles;
+drop policy if exists "admin manage profiles" on public.profiles;
+drop policy if exists "client own projects or admin" on public.projects;
+drop policy if exists "admin create projects" on public.projects;
+drop policy if exists "admin update projects" on public.projects;
+drop policy if exists "admin delete projects" on public.projects;
+drop policy if exists "files own project or admin" on public.project_files;
+drop policy if exists "admin manage project files" on public.project_files;
+drop policy if exists "history own project or admin" on public.project_status_history;
+drop policy if exists "admin add history" on public.project_status_history;
+drop policy if exists "client own download events" on public.download_events;
+drop policy if exists "admin read download events" on public.download_events;
+drop policy if exists "client read own feedback or admin" on public.feedback;
+drop policy if exists "client rate delivered project once" on public.feedback;
+
 create policy "profile self or admin read" on public.profiles for select using(id=auth.uid() or public.is_admin());
 create policy "admin manage profiles" on public.profiles for update using(public.is_admin()) with check(public.is_admin());
 create policy "client own projects or admin" on public.projects for select using(client_id=auth.uid() or public.is_admin());
@@ -107,4 +123,18 @@ create policy "admin upload project delivery files" on storage.objects for inser
 create policy "admin manage delivery files" on storage.objects for update using(bucket_id='project-deliveries' and public.is_admin()) with check(bucket_id='project-deliveries' and public.is_admin());
 create policy "admin delete delivery files" on storage.objects for delete using(bucket_id='project-deliveries' and public.is_admin());
 create policy "client read own delivery files" on storage.objects for select using(bucket_id='project-deliveries' and (public.is_admin() or exists(select 1 from public.projects p where p.client_id=auth.uid() and (storage.foldername(name))[1]=p.id::text)));
+-- Les projets Supabase récents n'exposent pas automatiquement les nouvelles tables au Data API.
+-- Les GRANT donnent les droits SQL nécessaires; les politiques RLS ci-dessus limitent les lignes accessibles.
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.projects to authenticated;
+grant select, insert, update, delete on public.project_files to authenticated;
+grant select, insert on public.project_status_history to authenticated;
+grant select, insert on public.download_events to authenticated;
+grant select, insert on public.feedback to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+revoke all on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.log_project_status() from public, anon, authenticated;
+
 -- Après création du compte admin : update public.profiles set role='admin' where id='UUID_DU_COMPTE';
