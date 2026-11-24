@@ -58,7 +58,6 @@ MISE À JOUR — DESIGN ET CONTENUS
 CORRECTION DU FORMULAIRE — 22/11/2026
 - Les liens de la page Tarifs transmettent le nom du service dans l’URL et celui-ci est désormais présélectionné dans le formulaire Commander.
 - L’estimation indicative est calculée dès l’ouverture lorsque le service est présélectionné.
-- Le texte du formulaire précise que FormSubmit doit être validé et testé avant de garantir la réception des demandes.
 
 PORTFOLIO : cinq projets originaux conçus en interne sont accessibles depuis la rubrique Réalisations. Les concepts de marques et données de remplacement sont fictifs ; les créations présentées sont des réalisations de portfolio DJE, pas des commandes clients.
 
