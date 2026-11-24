@@ -64,3 +64,6 @@ PORTFOLIO : cinq projets originaux conçus en interne sont accessibles depuis la
 MISE À JOUR — ENVOI MANUEL PAR E-MAIL
 - Contact et Commander utilisent uniquement la préparation de brouillons mailto: ; aucun envoi automatique n'est déclenché.
 - Le dernier clic sur « Envoyer » appartient toujours au visiteur, dans son application de messagerie.
+
+ÉTAT DE PUBLICATION — 24/11/2026
+Les formulaires Contact et Commander sont configurés pour préparer des e-mails via mailto:, sans transmission automatique. Le visiteur confirme lui-même l'envoi depuis sa messagerie.
