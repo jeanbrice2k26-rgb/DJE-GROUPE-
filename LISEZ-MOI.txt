@@ -36,7 +36,6 @@ Avant une publication commerciale, vérifiez les obligations applicables : ident
 
 ETAPE 4 — PARCOURS DE COMMANDE
 - La page commande.html prépare un brouillon d’e-mail avec le récapitulatif de la demande ; le visiteur confirme lui-même l’envoi dans sa messagerie.
-- La première utilisation peut nécessiter la validation de l’adresse de réception.
 - Le lien mailto doit être testé sur les navigateurs et appareils ciblés ; le site ne peut pas vérifier que l’e-mail a été envoyé.
 - Le montant affiché est indicatif ; le prix final et le délai doivent être confirmés par écrit.
 - Aucun paiement n'est encaissé depuis le site. La configuration des moyens de paiement est en attente ; aucun bouton de paiement actif n’est présent.
@@ -62,3 +61,7 @@ CORRECTION DU FORMULAIRE — 22/11/2026
 - Le texte du formulaire précise que FormSubmit doit être validé et testé avant de garantir la réception des demandes.
 
 PORTFOLIO : cinq projets originaux conçus en interne sont accessibles depuis la rubrique Réalisations. Les concepts de marques et données de remplacement sont fictifs ; les créations présentées sont des réalisations de portfolio DJE, pas des commandes clients.
+
+MISE À JOUR — ENVOI MANUEL PAR E-MAIL
+- Contact et Commander utilisent uniquement la préparation de brouillons mailto: ; aucun envoi automatique n'est déclenché.
+- Le dernier clic sur « Envoyer » appartient toujours au visiteur, dans son application de messagerie.
