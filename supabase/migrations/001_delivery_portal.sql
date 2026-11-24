@@ -58,6 +58,8 @@ create or replace function public.touch_updated_at() returns trigger language pl
 as $$ begin new.updated_at=now(); return new; end; $$;
 drop trigger if exists projects_touch_updated_at on public.projects;
 create trigger projects_touch_updated_at before update on public.projects for each row execute procedure public.touch_updated_at();
+drop trigger if exists order_requests_touch_updated_at on public.order_requests;
+create trigger order_requests_touch_updated_at before update on public.order_requests for each row execute procedure public.touch_updated_at();
 create or replace function public.log_project_status() returns trigger language plpgsql security definer set search_path=public
 as $$ begin if old.status is distinct from new.status then insert into public.project_status_history(project_id,old_status,new_status,changed_by) values(new.id,old.status,new.status,auth.uid()); end if; return new; end; $$;
 drop trigger if exists projects_status_history on public.projects;
