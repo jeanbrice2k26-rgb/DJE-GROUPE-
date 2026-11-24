@@ -6,7 +6,7 @@ Fonctionnement actuel :
 - Le destinataire, l'objet et le corps sont préremplis à partir des informations saisies.
 - Les caractères spéciaux et accents sont encodés avec encodeURIComponent.
 - Le visiteur doit vérifier le brouillon et cliquer lui-même sur Envoyer dans sa messagerie.
-- Aucun envoi automatique, service FormSubmit, paiement ou achat n'est déclenché par les formulaires.
+- Aucun prestataire d'envoi automatique, paiement ou achat n'est déclenché par les formulaires.
 - Si aucune application de messagerie n'est configurée, le visiteur est invité à en configurer une ou à utiliser le lien de secours affiché.
 
 Objets des e-mails :
