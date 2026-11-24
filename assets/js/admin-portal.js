@@ -51,6 +51,30 @@ else {
      row.append(info,status);target.append(row);
     }
    }
+   async function loadOrders(){
+    const target=document.querySelector("#admin-orders");target.replaceChildren();
+    const {data:orders,error}=await supabase.from("order_requests").select("id,full_name,email,country,service,details,estimate,status,created_at").order("created_at",{ascending:false});
+    if(error){target.textContent="Impossible de charger les demandes.";return;}
+    if(!orders?.length){target.textContent="Aucune demande reçue pour le moment.";return;}
+    for(const order of orders){
+     const article=document.createElement("article");article.className="admin-row";
+     const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("p"),details=document.createElement("p");
+     title.textContent=order.full_name+" — "+order.service;
+     meta.textContent=order.email+" · "+order.country+" · "+order.estimate+" · "+new Date(order.created_at).toLocaleString("fr-FR");
+     details.textContent=order.details;
+     info.append(title,meta,details);
+     const status=document.createElement("select");
+     for(const [value,label] of [["new","Nouvelle"],["reviewed","Étudiée"],["accepted","Acceptée"],["in_progress","En cours"],["delivered","Livrée"],["declined","Refusée"]]){
+      const option=document.createElement("option");option.value=value;option.textContent=label;status.append(option);
+     }
+     status.value=order.status;
+     status.addEventListener("change",async()=>{
+      const {error:updateError}=await supabase.from("order_requests").update({status:status.value}).eq("id",order.id);
+      message.textContent=updateError?"Impossible de modifier le statut de cette demande.":"Statut de la demande mis à jour.";
+     });
+     article.append(info,status);target.append(article);
+    }
+   }
    async function loadFeedback(){
     const target=document.querySelector("#admin-feedback"),summary=document.querySelector("#feedback-summary");target.replaceChildren();
     const {data:reviews,error}=await supabase.from("feedback").select("rating,comment,created_at,projects(title,reference),profiles(email)").order("created_at",{ascending:false});
@@ -62,7 +86,7 @@ else {
      title.textContent="★".repeat(review.rating)+"☆".repeat(5-review.rating)+" — "+(review.projects?.title||"Projet");details.textContent=(review.profiles?.email||"Client")+" · "+(review.projects?.reference||"");comment.textContent=review.comment||"Aucun commentaire.";info.append(title,details,comment);article.append(info);target.append(article);
     }
    }
-   await loadProjects();await loadFeedback();
+   await loadProjects();await loadOrders();await loadFeedback();
   }
  }
 }
