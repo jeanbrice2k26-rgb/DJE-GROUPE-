@@ -10,7 +10,10 @@ Le projet Supabase **DJE-GROUPE** est créé dans la région Europe (Paris), sur
 - URL du projet et clé publishable configurées dans `assets/js/portal-config.js` (clé publique uniquement).
 - Contrôle Supabase Security Advisor : aucune alerte de sécurité détectée après durcissement.
 - Aucune fusion vers `main`, aucune publication de la branche de développement.
-- Magic Link, compte administrateur, SMTP/Resend et tests réels restent à terminer.
+- Les connexions Magic Link et les parcours réels A/B ne sont pas encore testés : aucun compte A/B, projet client ou fichier de livraison n'existe actuellement dans la base.
+- Le formulaire de connexion n'autorise plus l'auto-création publique de comptes (`shouldCreateUser: false`) ; les comptes clients doivent être provisionnés par l'administrateur.
+- La politique d'insertion des événements de téléchargement vérifie désormais que le projet indiqué est bien celui auquel appartient le fichier (migration `003_harden_download_event_project_binding.sql`).
+- SMTP/Resend, compte administrateur, tests réels et validation mobile restent à terminer.
 
 ## Fonctionnalités préparées
 - Formulaire public de demande de prestation.
