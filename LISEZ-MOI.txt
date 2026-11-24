@@ -28,16 +28,16 @@ Publication
 À SAVOIR
 La page realisations.html présente cinq concepts fictifs (Atelier Café, Nova Studio, portfolio personnel, CV professionnel et présentation de projet). Ils sont explicitement signalés comme démonstrations fictives et ne doivent pas être présentés comme des commandes de clients réels.
 
-La page Contact propose un lien e-mail et un numéro de téléphone cliquable.
-Le formulaire de commande utilise le service externe FormSubmit (formsubmit.co). Lors de sa première utilisation, une validation de l’adresse de réception peut être demandée. Le fonctionnement réel doit être testé après cette validation ; ne pas annoncer l’envoi automatique comme opérationnel tant qu’un test complet n’a pas été effectué.
+La page Contact propose un formulaire qui prépare un e-mail, un lien e-mail direct et un numéro de téléphone cliquable.
+Les formulaires Contact et Commander préparent un e-mail dans la messagerie du visiteur avec un lien mailto:. Le visiteur doit vérifier les informations puis cliquer lui-même sur Envoyer. Aucun service d’envoi automatique n’est utilisé.
 
 Avant une publication commerciale, vérifiez les obligations applicables : identité et statut de l'éditeur, mentions légales, confidentialité et traitement des données, conditions de vente si des prestations sont commercialisées. Faites-vous accompagner par un adulte responsable et, si nécessaire, un professionnel compétent. Ce modèle ne constitue pas une validation juridique.
 
 
 ETAPE 4 — PARCOURS DE COMMANDE
-- La page commande.html permet au visiteur de transmettre une demande via FormSubmit (service externe).
+- La page commande.html prépare un brouillon d’e-mail avec le récapitulatif de la demande ; le visiteur confirme lui-même l’envoi dans sa messagerie.
 - La première utilisation peut nécessiter la validation de l’adresse de réception.
-- Le formulaire doit être testé après validation ; aucune réception automatique ne doit être promise avant ce test.
+- Le lien mailto doit être testé sur les navigateurs et appareils ciblés ; le site ne peut pas vérifier que l’e-mail a été envoyé.
 - Le montant affiché est indicatif ; le prix final et le délai doivent être confirmés par écrit.
 - Aucun paiement n'est encaissé depuis le site. La configuration des moyens de paiement est en attente ; aucun bouton de paiement actif n’est présent.
 - Avant toute activité commerciale ou encaissement, vérifier le statut juridique, les obligations applicables et les conditions d'âge avec le représentant légal et les organismes compétents.
