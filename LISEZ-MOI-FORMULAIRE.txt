@@ -1,32 +1,22 @@
-FORMULAIRE DE COMMANDE — DJE GROUPE
+FORMULAIRES CONTACT ET COMMANDE — DJE GROUPE
 
-Configuration présente :
-- Envoi en arrière-plan (JavaScript) vers https://formsubmit.co/ajax/djedjekilan@gmail.com : le visiteur reste sur la page et voit un message de confirmation (ou d'erreur). L'action HTML classique vers formsubmit.co est conservée en secours.
-- Champ anti-spam invisible (_honey), captcha FormSubmit désactivé
-- Sujet de notification personnalisé
-- Modèle de message en tableau
-- Adresse du client utilisée comme Reply-To
-- Estimation indicative transmise dans l'e-mail
-- Aucune transaction ni aucun paiement déclenché par le formulaire
+Fonctionnement actuel :
+- Les formulaires Contact et Commander valident les champs obligatoires dans le navigateur.
+- Après validation, JavaScript prépare un e-mail avec un lien mailto: vers djedjekilan@gmail.com.
+- Le destinataire, l'objet et le corps sont préremplis à partir des informations saisies.
+- Les caractères spéciaux et accents sont encodés avec encodeURIComponent.
+- Le visiteur doit vérifier le brouillon et cliquer lui-même sur Envoyer dans sa messagerie.
+- Aucun envoi automatique, service FormSubmit, paiement ou achat n'est déclenché par les formulaires.
+- Si aucune application de messagerie n'est configurée, le visiteur est invité à en configurer une ou à utiliser le lien de secours affiché.
 
-IMPORTANT : le formulaire ne peut pas être déclaré opérationnel avant publication du site.
-Après mise en ligne, effectuer une première soumission réelle de test. FormSubmit doit alors envoyer un e-mail de confirmation à djedjekilan@gmail.com. Le titulaire de cette boîte doit ouvrir ce message et confirmer l'adresse. Ensuite, refaire un test et vérifier la réception de la demande.
+Objets des e-mails :
+- Contact : Nouvelle demande de contact - DJE GROUPE
+- Commande : Nouvelle demande de commande - DJE GROUPE
 
-Ne pas utiliser de vraies données sensibles dans les commandes de test. Ne jamais demander au client ses coordonnées bancaires dans ce formulaire.
+Limites de test :
+- La génération d'un lien mailto et le contenu du brouillon peuvent être vérifiés techniquement.
+- Le site ne peut pas confirmer que l'application de messagerie s'est ouverte ni que l'utilisateur a envoyé le message.
+- Un envoi réel doit être effectué par un utilisateur depuis une messagerie configurée, puis vérifié dans la boîte destinataire.
+- Le comportement de mailto dépend du navigateur, du système et des applications de messagerie configurées. Les navigateurs mobiles ouvrent généralement le sélecteur ou l'application associée si elle existe.
 
-
-CORRECTION 22/11/2026 — redirection vers l'accueil de FormSubmit
-- L'envoi ne passe plus par une redirection du navigateur : confirmation affichée directement sur commande.html.
-- Test réalisé uniquement en simulation (réponses FormSubmit simulées). AUCUN e-mail réel n'a encore été envoyé ni reçu.
-- À faire : publier le site (GitHub Pages), envoyer une commande de test, ouvrir l'e-mail d'activation reçu sur djedjekilan@gmail.com et cliquer sur le lien de confirmation, puis renvoyer une commande de test et vérifier la réception (penser aux courriers indésirables).
-- Ne pas tester en ouvrant le fichier directement depuis l'ordinateur (file://) : FormSubmit demande un site réellement publié.
-- Après un test réussi, reformuler la petite note sous le bouton d'envoi pour les clients.
-
-AJOUT DU 23/11/2026 — ENVOI NATIF FORMSUBMIT
-- Les formulaires Contact et Commander envoient les demandes par POST natif à FormSubmit.
-- L’adresse de réception a été activée dans FormSubmit.
-- Après envoi, le visiteur arrive sur merci.html.
-- Le parcours académique du formulaire ne dépend donc pas d’un appel AJAX qui peut rester bloqué dans le navigateur.
-- Le site doit être publié sur un serveur web : le formulaire ne fonctionne pas en ouvrant le fichier avec file://.
-- Au premier envoi réel, FormSubmit envoie un message de confirmation à la boîte de réception. Il faut cliquer sur le lien d’activation, puis refaire un essai pour vérifier la réception.
-- Aucun message réel n’a été envoyé pendant cette modification.
+Ne jamais annoncer « Message envoyé » avant une confirmation indépendante de réception. Ne pas demander de coordonnées bancaires ou de mots de passe dans ces formulaires.
