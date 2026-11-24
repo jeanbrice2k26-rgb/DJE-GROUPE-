@@ -33,6 +33,21 @@ create table if not exists public.feedback (
  client_id uuid not null references public.profiles(id), rating smallint not null check(rating between 1 and 5),
  comment text check(char_length(comment)<=2000), created_at timestamptz not null default now()
 );
+create table if not exists public.order_requests (
+ id uuid primary key default gen_random_uuid(),
+ full_name text not null check(char_length(btrim(full_name)) between 2 and 100),
+ email text not null check(char_length(email) between 5 and 160 and position('@' in email)>1),
+ country text not null check(char_length(btrim(country)) between 2 and 80),
+ service text not null check(char_length(btrim(service)) between 2 and 160),
+ quantity integer check(quantity between 1 and 100),
+ desired_deadline text check(char_length(desired_deadline)<=100),
+ details text not null check(char_length(btrim(details)) between 10 and 3000),
+ estimate text check(char_length(estimate)<=80),
+ status text not null default 'new' check(status in ('new','reviewed','accepted','in_progress','delivered','declined')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index if not exists order_requests_created_at_idx on public.order_requests(created_at desc);
 create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public
 as $$ select exists(select 1 from public.profiles where id=auth.uid() and role='admin'); $$;
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public
@@ -47,10 +62,10 @@ create or replace function public.log_project_status() returns trigger language 
 as $$ begin if old.status is distinct from new.status then insert into public.project_status_history(project_id,old_status,new_status,changed_by) values(new.id,old.status,new.status,auth.uid()); end if; return new; end; $$;
 drop trigger if exists projects_status_history on public.projects;
 create trigger projects_status_history after update of status on public.projects for each row execute procedure public.log_project_status();
-create or replace function public.mark_project_downloaded() returns trigger language plpgsql security definer set search_path=public
-as $$ begin update public.projects set status='downloaded' where id=new.project_id and status='sent'; return new; end; $$;
+-- Un clic sur un lien signé ne prouve pas que le fichier a été effectivement téléchargé.
+-- Les événements sont conservés à titre de journal, sans modifier automatiquement le statut du projet.
 drop trigger if exists download_marks_project on public.download_events;
-create trigger download_marks_project after insert on public.download_events for each row execute procedure public.mark_project_downloaded();
+drop function if exists public.mark_project_downloaded();
 
 alter table public.profiles enable row level security;
 alter table public.projects enable row level security;
@@ -58,6 +73,7 @@ alter table public.project_files enable row level security;
 alter table public.project_status_history enable row level security;
 alter table public.download_events enable row level security;
 alter table public.feedback enable row level security;
+alter table public.order_requests enable row level security;
 
 create policy "profile self or admin read" on public.profiles for select using(id=auth.uid() or public.is_admin());
 create policy "admin manage profiles" on public.profiles for update using(public.is_admin()) with check(public.is_admin());
@@ -71,6 +87,16 @@ create policy "history own project or admin" on public.project_status_history fo
 create policy "admin add history" on public.project_status_history for insert with check(public.is_admin());
 create policy "client own download events" on public.download_events for insert with check(client_id=auth.uid() and exists(select 1 from public.projects p join public.project_files f on f.project_id=p.id where p.id=project_id and f.id=file_id and p.client_id=auth.uid() and p.status in ('sent','downloaded')));
 create policy "admin read download events" on public.download_events for select using(public.is_admin());
+drop policy if exists "public submit order request" on public.order_requests;
+drop policy if exists "admin read order requests" on public.order_requests;
+drop policy if exists "admin update order requests" on public.order_requests;
+create policy "public submit order request" on public.order_requests for insert to anon, authenticated with check(status='new');
+create policy "admin read order requests" on public.order_requests for select to authenticated using(public.is_admin());
+create policy "admin update order requests" on public.order_requests for update to authenticated using(public.is_admin()) with check(public.is_admin());
+grant insert on public.order_requests to anon, authenticated;
+grant select, update on public.order_requests to authenticated;
+grant execute on function public.is_admin() to authenticated;
+
 create policy "client read own feedback or admin" on public.feedback for select using(client_id=auth.uid() or public.is_admin());
 create policy "client rate delivered project once" on public.feedback for insert with check(client_id=auth.uid() and exists(select 1 from public.projects p where p.id=project_id and p.client_id=auth.uid() and p.status in ('sent','downloaded')));
 
