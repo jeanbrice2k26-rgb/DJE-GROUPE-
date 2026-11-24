@@ -1,0 +1,84 @@
+-- DJE GROUPE — espace de livraison / Supabase
+create extension if not exists pgcrypto;
+create table if not exists public.profiles (
+ id uuid primary key references auth.users(id) on delete cascade,
+ email text unique not null, full_name text,
+ role text not null default 'client' check(role in ('admin','client')),
+ created_at timestamptz not null default now()
+);
+create table if not exists public.projects (
+ id uuid primary key default gen_random_uuid(),
+ reference text not null unique default ('DJE-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,8))),
+ client_id uuid not null references public.profiles(id) on delete restrict,
+ title text not null, description text, instructions text,
+ status text not null default 'preparation' check(status in ('preparation','sent','downloaded')),
+ delivery_date timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create table if not exists public.project_files (
+ id uuid primary key default gen_random_uuid(), project_id uuid not null references public.projects(id) on delete cascade,
+ storage_path text not null unique, file_name text not null, content_type text,
+ size_bytes bigint not null check(size_bytes>=0), uploaded_at timestamptz not null default now()
+);
+create table if not exists public.project_status_history (
+ id bigint generated always as identity primary key, project_id uuid not null references public.projects(id) on delete cascade,
+ old_status text, new_status text not null, changed_by uuid references public.profiles(id), changed_at timestamptz not null default now()
+);
+create table if not exists public.download_events (
+ id bigint generated always as identity primary key, project_id uuid not null references public.projects(id) on delete cascade,
+ file_id uuid not null references public.project_files(id) on delete cascade,
+ client_id uuid not null references public.profiles(id), downloaded_at timestamptz not null default now()
+);
+create table if not exists public.feedback (
+ id uuid primary key default gen_random_uuid(), project_id uuid not null unique references public.projects(id) on delete cascade,
+ client_id uuid not null references public.profiles(id), rating smallint not null check(rating between 1 and 5),
+ comment text check(char_length(comment)<=2000), created_at timestamptz not null default now()
+);
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public
+as $$ select exists(select 1 from public.profiles where id=auth.uid() and role='admin'); $$;
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public
+as $$ begin insert into public.profiles(id,email,full_name) values(new.id,new.email,coalesce(new.raw_user_meta_data->>'full_name','')) on conflict(id) do update set email=excluded.email; return new; end; $$;
+drop trigger if exists on_auth_user_created_dje on auth.users;
+create trigger on_auth_user_created_dje after insert on auth.users for each row execute procedure public.handle_new_user();
+create or replace function public.touch_updated_at() returns trigger language plpgsql
+as $$ begin new.updated_at=now(); return new; end; $$;
+drop trigger if exists projects_touch_updated_at on public.projects;
+create trigger projects_touch_updated_at before update on public.projects for each row execute procedure public.touch_updated_at();
+create or replace function public.log_project_status() returns trigger language plpgsql security definer set search_path=public
+as $$ begin if old.status is distinct from new.status then insert into public.project_status_history(project_id,old_status,new_status,changed_by) values(new.id,old.status,new.status,auth.uid()); end if; return new; end; $$;
+drop trigger if exists projects_status_history on public.projects;
+create trigger projects_status_history after update of status on public.projects for each row execute procedure public.log_project_status();
+create or replace function public.mark_project_downloaded() returns trigger language plpgsql security definer set search_path=public
+as $$ begin update public.projects set status='downloaded' where id=new.project_id and status='sent'; return new; end; $$;
+drop trigger if exists download_marks_project on public.download_events;
+create trigger download_marks_project after insert on public.download_events for each row execute procedure public.mark_project_downloaded();
+
+alter table public.profiles enable row level security;
+alter table public.projects enable row level security;
+alter table public.project_files enable row level security;
+alter table public.project_status_history enable row level security;
+alter table public.download_events enable row level security;
+alter table public.feedback enable row level security;
+
+create policy "profile self or admin read" on public.profiles for select using(id=auth.uid() or public.is_admin());
+create policy "admin manage profiles" on public.profiles for update using(public.is_admin()) with check(public.is_admin());
+create policy "client own projects or admin" on public.projects for select using(client_id=auth.uid() or public.is_admin());
+create policy "admin create projects" on public.projects for insert with check(public.is_admin());
+create policy "admin update projects" on public.projects for update using(public.is_admin()) with check(public.is_admin());
+create policy "admin delete projects" on public.projects for delete using(public.is_admin());
+create policy "files own project or admin" on public.project_files for select using(public.is_admin() or exists(select 1 from public.projects p where p.id=project_id and p.client_id=auth.uid()));
+create policy "admin manage project files" on public.project_files for all using(public.is_admin()) with check(public.is_admin());
+create policy "history own project or admin" on public.project_status_history for select using(public.is_admin() or exists(select 1 from public.projects p where p.id=project_id and p.client_id=auth.uid()));
+create policy "admin add history" on public.project_status_history for insert with check(public.is_admin());
+create policy "client own download events" on public.download_events for insert with check(client_id=auth.uid() and exists(select 1 from public.projects p join public.project_files f on f.project_id=p.id where p.id=project_id and f.id=file_id and p.client_id=auth.uid() and p.status in ('sent','downloaded')));
+create policy "admin read download events" on public.download_events for select using(public.is_admin());
+create policy "client read own feedback or admin" on public.feedback for select using(client_id=auth.uid() or public.is_admin());
+create policy "client rate delivered project once" on public.feedback for insert with check(client_id=auth.uid() and exists(select 1 from public.projects p where p.id=project_id and p.client_id=auth.uid() and p.status in ('sent','downloaded')));
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('project-deliveries','project-deliveries',false,52428800,array['application/pdf','image/png','image/jpeg','image/webp','application/zip','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
+on conflict(id) do update set public=false,file_size_limit=52428800;
+create policy "admin upload project delivery files" on storage.objects for insert with check(bucket_id='project-deliveries' and public.is_admin());
+create policy "admin manage delivery files" on storage.objects for update using(bucket_id='project-deliveries' and public.is_admin()) with check(bucket_id='project-deliveries' and public.is_admin());
+create policy "admin delete delivery files" on storage.objects for delete using(bucket_id='project-deliveries' and public.is_admin());
+create policy "client read own delivery files" on storage.objects for select using(bucket_id='project-deliveries' and (public.is_admin() or exists(select 1 from public.projects p where p.client_id=auth.uid() and (storage.foldername(name))[1]=p.id::text)));
+-- Après création du compte admin : update public.profiles set role='admin' where id='UUID_DU_COMPTE';

@@ -1,0 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE_BASE_URL, isConfigured } from "./portal-config.js";
+const form=document.querySelector("#magic-form"), message=document.querySelector("#form-message");
+if(!isConfigured){message.textContent="Espace en préparation. La connexion sera activée après configuration Supabase.";form.querySelector("button").disabled=true;}
+else {const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);form.addEventListener("submit",async e=>{e.preventDefault();const button=form.querySelector("button");button.disabled=true;message.textContent="Envoi en cours…";const {error}=await supabase.auth.signInWithOtp({email:document.querySelector("#email").value.trim(),options:{emailRedirectTo:SITE_BASE_URL+"/espace-client.html"}});message.textContent=error?"Impossible d'envoyer le lien. Vérifiez l'adresse ou réessayez.":"Si cette adresse est autorisée, un lien de connexion vient d'être envoyé.";button.disabled=false;});}
