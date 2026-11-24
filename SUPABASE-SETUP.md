@@ -1,34 +1,51 @@
 # Mise en place Supabase — DJE GROUPE
 
-Cette branche prépare l'espace client et l'espace administrateur. Aucun identifiant ni secret de service n'est inclus dans Git.
+Cette branche contient le parcours commercial et le portail de livraison. Aucun identifiant privé ni secret de service n'est stocké dans Git.
 
-## Actions à effectuer par le propriétaire
-1. Créer un projet Supabase dans une région européenne.
-2. Dans SQL Editor, exécuter supabase/migrations/001_delivery_portal.sql.
-3. Dans Project Settings > API, copier Project URL et la clé publishable/anon.
-4. Reporter ces deux valeurs dans assets/js/portal-config.js. Ne jamais y placer de clé service_role.
-5. Dans Authentication > URL Configuration, définir le Site URL et ajouter l'URL de redirection vers /espace-client.html.
-6. Créer ton utilisateur dans Authentication > Users. Récupérer son UUID puis exécuter dans SQL Editor : update public.profiles set role='admin' where id='UUID_DU_COMPTE';
-7. Créer les utilisateurs clients dans Authentication > Users. Le trigger leur attribue automatiquement le rôle client.
-8. Configurer un SMTP personnalisé Resend dans Authentication > SMTP Settings.
-9. Configurer Resend et stocker RESEND_API_KEY dans les secrets Supabase, jamais dans Git.
-10. Vérifier le domaine d'envoi chez Resend et publier les enregistrements SPF/DKIM fournis par le service.
+## Fonctionnalités préparées dans le dépôt
+- Formulaire public de demande de prestation, avec enregistrement dans `public.order_requests` lorsque Supabase est configuré.
+- Tableau administrateur des demandes et de leurs statuts.
+- Création de projets rattachés à un compte client.
+- Dépôt des fichiers de livraison dans un bucket privé.
+- Espace client avec liens de téléchargement temporaires.
+- Historique des événements de téléchargement (un clic sur un lien ne prouve pas que le fichier a été téléchargé).
+- Avis clients après livraison et tableau de consultation des notes/commentaires.
+- Connexion client par Magic Link.
 
-## Tests avant mise en production
-- Deux clients fictifs et un administrateur.
-- Un projet par client ; vérifier l'isolation client A / client B.
-- Tester Magic Link, expiration et redirection.
-- Tester les fichiers privés et les URL signées à durée courte.
-- Tester les statuts et l'historique.
-- Vérifier qu'une deuxième évaluation du même projet est rejetée.
-- Vérifier qu'un projet en préparation ne peut pas être évalué.
-- Tester l'envoi et les journaux d'e-mails.
+## Configuration du projet
+1. Créer le projet Supabase dans une région européenne, après validation explicite du coût affiché.
+2. Attendre que le projet soit actif et sain.
+3. Exécuter une seule fois `supabase/migrations/001_delivery_portal.sql` dans le SQL Editor.
+4. Dans Project Settings > API, récupérer le Project URL et la clé publishable (ou anon pour compatibilité).
+5. Renseigner uniquement ces deux valeurs dans `assets/js/portal-config.js`. Ne jamais placer de clé secret/service_role dans le dépôt.
+6. Dans Authentication > URL Configuration, autoriser le domaine GitHub Pages et le chemin de retour `/espace-client.html`.
+7. Créer le compte administrateur dans Authentication > Users. Récupérer son UUID et exécuter :
+   `update public.profiles set role='admin' where id='UUID_DU_COMPTE';`
+8. Créer les comptes clients concernés. Le trigger crée leur profil avec le rôle client.
+9. Configurer un SMTP fiable pour les Magic Links. Le SMTP par défaut peut être limité et les modèles personnalisés peuvent nécessiter un SMTP personnalisé sur le plan Free.
+10. Configurer Resend pour les notifications de commandes et de livraisons. Vérifier le domaine d'envoi et conserver `RESEND_API_KEY` uniquement dans les secrets Supabase.
 
-## Sécurité et limites
-- Le dépôt GitHub est public : aucun fichier client, export, secret ou donnée réelle ne doit y être ajouté.
-- Ne jamais utiliser la clé service_role dans le navigateur.
-- Les politiques RLS et Storage sont indispensables.
-- La limite initiale des fichiers est de 50 Mo et les types autorisés sont volontairement restreints.
-- Le bucket de livraison est privé.
-- La page administrateur actuelle permet de créer des projets et de modifier les statuts. L'interface d'envoi des fichiers et les notifications automatiques Resend restent à finaliser et tester après configuration du projet Supabase.
-- Cette branche n'est pas publiée sur GitHub Pages. Fusionner dans main uniquement après configuration et tests.
+## Sécurité à vérifier
+- RLS est activé sur toutes les tables du schéma public utilisées par le portail.
+- Les rôles SQL sont explicitement accordés, et les politiques RLS restreignent les lignes.
+- Le bucket `project-deliveries` est privé ; les liens signés expirent après cinq minutes.
+- Les fichiers sont limités à 50 Mo et aux types MIME autorisés.
+- La clé publishable est la seule clé autorisée dans le navigateur.
+- La table de demandes accepte les insertions publiques, mais les lectures et modifications sont réservées à l'administrateur. Une protection anti-spam côté serveur et une limite de fréquence restent à ajouter avant ouverture publique large.
+- Aucun paiement en ligne n'est activé. Le prix et les conditions sont confirmés manuellement avant tout démarrage.
+
+## Tests obligatoires avant publication
+- Deux comptes clients distincts : vérifier qu'ils ne peuvent jamais voir les projets ou fichiers l'un de l'autre.
+- Connexion Magic Link et redirections.
+- Création d'une demande depuis le formulaire, puis consultation dans l'administration.
+- Création d'un projet, dépôt d'un fichier et accès depuis le bon compte client.
+- Vérifier l'expiration des liens signés.
+- Vérifier l'enregistrement des avis et l'impossibilité de noter deux fois le même projet.
+- Vérifier les notifications Resend et les journaux.
+- Exécuter les Supabase Advisors et corriger les alertes de sécurité.
+
+## État de déploiement
+- Cette branche de préparation est séparée de `main`.
+- Les interfaces sont préparées, mais elles ne peuvent pas encore fonctionner en ligne : l'URL et la clé Supabase ne sont pas configurées et la migration n'est pas appliquée.
+- Les notifications Resend et les tests réels ne sont pas terminés.
+- Ne pas fusionner vers `main` avant la configuration, les tests d'isolation des clients et l'accord final de mise en production.
